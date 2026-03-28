@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Students Violations Tracker - Fixed</title>
+
+    <style>
+        :root {
+            --sti-yellow: #F2E600;
+            --card-blue: #070A4D;
+            --bg-page: #f0f2f5;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background: var(--bg-page); }
+
+        /* LOGIN PAGE */
+        #login-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--card-blue); display: flex; justify-content: center; align-items: center; z-index: 9999;
+        }
+        .login-box { background: white; padding: 40px; border-radius: 15px; width: 320px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        .login-box h2 { color: var(--card-blue); margin-bottom: 20px; }
+        .login-box input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
+        .login-btn { width: 100%; padding: 12px; background: var(--sti-yellow); border: none; font-weight: bold; color: var(--card-blue); border-radius: 8px; cursor: pointer; }
+
+        #main-app { display: none; }
+
+        /* HEADER */
+        .header-bar {
+            background: var(--sti-yellow); color: #070A4D; font-weight: 900; font-size: 26px;
+            text-align: center; padding: 15px; border-bottom: 5px solid #070A4D; position: relative;
+        }
+        .logout-btn { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); background: #ff4d4d; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+
+        /* DROPDOWN & HOVER FIX */
+        .dropdown { position: relative; width: 100%; }
+        .dropdown-btn { background: white; padding: 12px; border-radius: 8px; cursor: pointer; color: black; width: 100%; text-align: left; border: 1px solid #ccc; }
+        
+        .course-menu { 
+            display: none; 
+            position: absolute; 
+            top: 100%; left: 0; width: 220px; 
+            background: white; border-radius: 8px; z-index: 5000; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            /* IMPORTANT: No overflow-y: auto here to avoid clipping the side menu */
+        }
+        .course-menu.show { display: block; }
+
+        .course { 
+            padding: 12px; font-weight: 700; position: relative; 
+            border-bottom: 1px solid #eee; font-size: 13px; cursor: pointer; color: #333;
+        }
+        .course:hover { background: #f1f1f1; }
+
+        /* SIDE MENU (SECTIONS) */
+        .section-menu { 
+            display: none; 
+            position: absolute; 
+            left: 100%; top: 0; width: 160px; 
+            background: white; border: 1px solid #ccc; 
+            z-index: 5001; box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+        }
+        .course:hover > .section-menu { display: block; }
+        .section { padding: 10px; cursor: pointer; color: #333; font-weight: normal; border-bottom: 1px solid #f9f9f9; }
+        .section:hover { background: var(--card-blue); color: var(--sti-yellow); }
+
+        /* MAIN LAYOUT */
+        .main-container { max-width: 1100px; margin: auto; padding: 25px; }
+        .form-card { background: var(--card-blue); padding: 30px; border-radius: 18px; color: white; margin-bottom: 30px; }
+        .grid-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 20px; }
+        .input-field { display: flex; flex-direction: column; }
+        label { font-size: 13px; margin-bottom: 6px; color: #d1d5db; }
+        input, select { padding: 10px; border-radius: 8px; border: none; outline: none; color: black; }
+
+        .violation-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; }
+        .checkbox-item { background: rgba(255, 255, 255, 0.1); padding: 10px; border-radius: 20px; cursor: pointer; font-size: 13px; display: flex; align-items: center; }
+        .checkbox-item input { margin-right: 10px; }
+
+        .submit-btn { background: var(--sti-yellow); border: none; padding: 15px 50px; font-weight: 800; border-radius: 8px; cursor: pointer; color: var(--card-blue); margin-top: 20px; }
+
+        .btn-container {
+    display: flex;
+    justify-content: center;
+}
+
+        /* TABLE */
+        .table-card { background: white; border-radius: 12px; overflow-x: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        th { background: #050731; color: white; padding: 15px; text-align: left; }
+        td { padding: 12px 15px; border-bottom: 1px solid #eee; font-size: 13px; color: #333; }
+        .delete-btn { background: #ff4d4d; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+
+        .tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    width: 100%;
+}
+
+#searchInput {
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    width: 300px;
+}
+
+.export-group {
+    display: flex;
+    gap: 10px;
+}
+
+/* BUTTON STYLE */
+.pdf-btn, .excel-btn {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* COLORS */
+.pdf-btn {
+    background-color: #e74c3c;
+}
+
+.excel-btn {
+    background-color: #27ae60;
+}
+
+/* HOVER */
+.pdf-btn:hover {
+    background-color: #c0392b;
+}
+
+.excel-btn:hover {
+    background-color: #1e8449;
+}
+    </style>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+</head>
+
+<body>
+
+    <div id="login-overlay">
+        <div class="login-box">
+            <img src="https://www.sti.edu/img/logos-sti/sti-logo.png" alt="STI Logo" style="width: 80px; margin-bottom: 10px;">
+            <h2>Admin Login</h2>
+            <input type="text" id="user" placeholder="Username">
+            <input type="password" id="pass" placeholder="Password">
+            <button class="login-btn" onclick="checkLogin()">Login</button>
+            <p id="error-msg" style="color:red; font-size:12px; margin-top:10px; display:none;">Invalid Credentials!</p>
+        </div>
+    </div>
+
+    <div id="main-app">
+        <div class="header-bar">
+            Students Violations Tracker
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+
+        <div class="main-container">
+            <div class="form-card">
+                <h2>Record Entry</h2>
+                <div class="grid-row">
+                    <div class="input-field">
+                        <label>Student Name</label>
+                        <input type="text" id="studentName" placeholder="Full Name">
+                    </div>
+
+                    <div class="input-field">
+                        <label>Course/Section</label>
+                    <div class="dropdown">
+                        <button type="button" class="dropdown-btn" id="sectionBtn" onclick="toggleCourse()">Select Section</button>
+                        <div class="course-menu" id="courseMenu">
+                            <div class="course">GRADE 9 <div class="section-menu"><div class="section" onclick="setSection('G9-901')">901</div></div></div>
+                            <div class="course">ACT <div class="section-menu"><div class="section" onclick="setSection('ACT201')">201</div><div class="section" onclick="setSection('ACT401')">401</div></div></div>
+                            <div class="course">CAR <div class="section-menu"><div class="section" onclick="setSection('CAR201')">201</div><div class="section" onclick="setSection('CAR401')">401</div></div></div>
+                            <div class="course">DIGAR <div class="section-menu"><div class="section" onclick="setSection('DIGAR201')">201</div><div class="section" onclick="setSection('DIGAR401')">401</div></div></div>
+                            <div class="course">ITM <div class="section-menu"><div class="section" onclick="setSection('ITM201')">201</div><div class="section" onclick="setSection('ITM202')">202</div><div class="section" onclick="setSection('ITM401')">401</div><div class="section" onclick="setSection('ITM402')">402</div></div></div>
+                            <div class="course">ABM <div class="section-menu"><div class="section" onclick="setSection('ABM201')">201</div><div class="section" onclick="setSection('ABM202')">202</div><div class="section" onclick="setSection('ABM401')">401</div><div class="section" onclick="setSection('ABM402')">402</div></div></div>
+                            <div class="course">HUMSS <div class="section-menu"><div class="section" onclick="setSection('HUMSS201')">201</div><div class="section" onclick="setSection('HUMSS202')">202</div><div class="section" onclick="setSection('HUMSS401')">401</div><div class="section" onclick="setSection('HUMSS402')">402</div></div></div>
+                            <div class="course">STEM <div class="section-menu"><div class="section" onclick="setSection('STEM201')">201</div><div class="section" onclick="setSection('STEM202')">202</div><div class="section" onclick="setSection('STEM203')">203</div><div class="section" onclick="setSection('STEM401')">401</div><div class="section" onclick="setSection('STEM402')">402</div><div class="section" onclick="setSection('STEM403')">403</div><div class="section" onclick="setSection('STEM404')">404</div></div></div>
+                            <div class="course">BSCS <div class="section-menu"><div class="section" onclick="setSection('BSCS201')">201</div><div class="section" onclick="setSection('BSCS401')">401</div><div class="section" onclick="setSection('BSCS601')">601</div></div></div>
+                            <div class="course">BSCPE <div class="section-menu"><div class="section" onclick="setSection('BSCPE201')">201</div><div class="section" onclick="setSection('BSCPE401')">401</div><div class="section" onclick="setSection('BSCPE601')">601</div><div class="section" onclick="setSection('BSCPE801')">801</div></div></div>
+                            <div class="course">BACOMM <div class="section-menu"><div class="section" onclick="setSection('BACOMM201')">201</div><div class="section" onclick="setSection('BACOMM401')">401</div><div class="section" onclick="setSection('BACOMM601')">601</div><div class="section" onclick="setSection('BACOMM801')">801</div></div></div>
+                            <div class="course">BSCRIM <div class="section-menu"><div class="section" onclick="setSection('BSCRIM201')">201</div><div class="section" onclick="setSection('BSCRIM401')">401</div></div></div>
+                            <div class="course">BSAIS <div class="section-menu"><div class="section" onclick="setSection('BSAIS201')">201</div><div class="section" onclick="setSection('BSAIS401')">401</div><div class="section" onclick="setSection('BSAIS601')">601</div><div class="section" onclick="setSection('BSAIS801')">801</div></div></div>
+                            <div class="course">BSIT <div class="section-menu"><div class="section" onclick="setSection('BSIT201')">201</div><div class="section" onclick="setSection('BSIT202')">202</div><div class="section" onclick="setSection('BSIT203')">203</div><div class="section" onclick="setSection('BSIT401')">401</div><div class="section" onclick="setSection('BSIT402')">402</div><div class="section" onclick="setSection('BSIT403')">403</div><div class="section" onclick="setSection('BSIT404')">404</div><div class="section" onclick="setSection('BSIT601')">601</div><div class="section" onclick="setSection('BSIT602')">602</div><div class="section" onclick="setSection('BSIT603')">603</div><div class="section" onclick="setSection('BSIT801')">801</div><div class="section" onclick="setSection('BSIT802')">802</div></div></div>
+                            <div class="course">BMMA <div class="section-menu"><div class="section" onclick="setSection('BMMA201')">201</div><div class="section" onclick="setSection('BMMA202')">202</div><div class="section" onclick="setSection('BMMA203')">203</div><div class="section" onclick="setSection('BMMA401')">401</div><div class="section" onclick="setSection('BMMA402')">402</div><div class="section" onclick="setSection('BMMA403')">403</div><div class="section" onclick="setSection('BMMA404')">404</div><div class="section" onclick="setSection('BMMA601')">601</div><div class="section" onclick="setSection('BMMA602')">602</div><div class="section" onclick="setSection('BMMA603')">603</div><div class="section" onclick="setSection('BMMA801')">801</div><div class="section" onclick="setSection('BMMA802')">802</div><div class="section" onclick="setSection('BMMA803')">803</div></div></div>
+                            <div class="course">BSTM <div class="section-menu"><div class="section" onclick="setSection('BSTM201')">201</div><div class="section" onclick="setSection('BSTM202')">202</div><div class="section" onclick="setSection('BSTM203')">203</div><div class="section" onclick="setSection('BSTM204')">204</div><div class="section" onclick="setSection('BSTM401')">401</div><div class="section" onclick="setSection('BSTM402')">402</div><div class="section" onclick="setSection('BSTM403')">403</div><div class="section" onclick="setSection('BSTM601')">601</div><div class="section" onclick="setSection('BSTM602')">602</div><div class="section" onclick="setSection('BSTM603')">603</div><div class="section" onclick="setSection('BSTM801')">801</div><div class="section" onclick="setSection('BSTM802')">802</div><div class="section" onclick="setSection('BSTM803')">803</div></div></div>
+                            <div class="course">BSHM <div class="section-menu"><div class="section" onclick="setSection('BSHM201')">201</div><div class="section" onclick="setSection('BSHM202')">202</div><div class="section" onclick="setSection('BSHM203')">203</div><div class="section" onclick="setSection('BSHM204')">204</div><div class="section" onclick="setSection('BSHM105')">105</div><div class="section" onclick="setSection('BSHM401')">401</div><div class="section" onclick="setSection('BSHM402')">402</div><div class="section" onclick="setSection('BSHM403')">403</div><div class="section" onclick="setSection('BSHM404')">404</div><div class="section" onclick="setSection('BSHM601')">601</div><div class="section" onclick="setSection('BSHM602')">602</div><div class="section" onclick="setSection('BSHM603')">603</div><div class="section" onclick="setSection('BSHM801')">801</div><div class="section" onclick="setSection('BSHM802')">802</div></div></div>
+                        </div>
+                    </div>
+                        <input type="hidden" id="sectionValue">
+                    </div>
+
+                    <div class="input-field">
+                        <label>Date</label>
+                        <input type="date" id="violationDate">
+                    </div>
+                </div>
+
+                <div class="grid-row">
+                    <div class="input-field">
+                        <label>Offense Level</label>
+                        <select id="offenseLevel">
+                            <option value="" disabled selected>Select Level</option>
+                            <option>Minor</option>
+                            <option>Major</option>
+                        </select>
+                    </div>
+                    <div class="input-field">
+                        <label>Department</label>
+                        <select id="deptLocation">
+                            <option value="" disabled selected>Select Dept</option>
+                            <option>Admission Office</option>
+                            <option>MIS Department</option>
+                            <option>Library Department</option>
+                            <option>THM Laboratory</option>
+                            <option>Alumni Placement Office</option>
+                            <option>Student Affair Office</option>
+                            <option>PAMO Office</option>
+                            <option>Discipline Office</option>
+                            <option>Guidance Office</option>
+                        </select>
+                    </div>
+                    <div class="input-field">
+                        <label>Service Hours</label>
+                        <input type="number" id="serviceHrs" placeholder="0">
+                    </div>
+                </div>
+
+                <div class="violation-box">
+                    <label class="violation-title">Nature of Violation</label>
+                    <div class="violation-grid" id="violationList">
+                        <label class="checkbox-item"><input type="checkbox" value="Not Wearing ID inside the campus">Not Wearing ID inside the campus</label>
+                        <label class="checkbox-item"><input type="checkbox" value="Tampered/ Borrowing ID">Tampered/ Borrowing ID</label>
+                        <label class="checkbox-item"><input type="checkbox" value="No STI ID Lace">No STI ID Lace</label>
+                        <label class="checkbox-item"><input type="checkbox" value="Improper Uniform/Pants">Improper Uniform/Pants</label>
+                        <label class="checkbox-item"><input type="checkbox" value="Improper Wash Day Attire">Improper Wash Day Attire</label>
+                        <label class="checkbox-item"><input type="checkbox" value="No NSTP/ PE uniform">No NSTP/ PE uniform</label>
+                        <label class="checkbox-item"><input type="checkbox" value="Not Leather Shoes/ Black Socks">Not Leather Shoes/ Black Socks</label>
+                        <label class="checkbox-item"><input type="checkbox" value="Not Wearing Beret">Not Wearing Beret</label>
+                        <label class="checkbox-item"><input type="checkbox" value="Wearing Earrings">Wearing Earrings</label>
+                        <label class="checkbox-item"><input type="checkbox" value="Not in Bond">Not in Bond</label>
+                        <label class="checkbox-item"><input type="checkbox" value="Profanity">Profanity</label>
+                        <label class="checkbox-item"><input type="checkbox" value="Smoking inside the School">Smoking inside the School</label>
+                        <label class="checkbox-item"><input type="checkbox" value="Possession of Cigarrettes or Vapes">Possession of Cigarrettes or Vapes</label>
+                        <label class="checkbox-item"><input type="checkbox" value="Cutting Classes">Cutting Classes</label>
+                        <label class="checkbox-item"><input type="checkbox" value="Staying or Eating inside the Classroom">Staying or Eating inside the Classroom</label>
+                        <label class="checkbox-item" style="grid-column: span 2; display: flex; align-items: center; width: auto; border-radius: 30px; background: rgba(255,255,255,0.1); padding: 5px 15px;">
+                            <div style="display: flex; align-items: center; cursor: pointer;">
+                                <input type="checkbox" id="otherViolationCheckbox" onchange="toggleOtherInput()"> Other
+                            </div>
+                            <input type="text" id="otherViolationInput" placeholder="Specify here...">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="btn-container">
+                    <button class="submit-btn" onclick="addRecord()">Submit Entry</button>
+                </div>
+            </div>
+
+          <div class="tools">
+    <input type="text" id="searchInput" placeholder="Search student name..." onkeyup="searchTable()">
+
+    <div class="export-group">
+        <button class="pdf-btn" onclick="exportPDF()">Export PDF</button>
+        <button class="excel-btn" onclick="exportExcel()">Export Excel</button>
+    </div>
+</div>
+
+            <div class="table-card">
+                <table id="violationTable">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Section</th>
+                            <th>Date</th>
+                            <th>Level</th>
+                            <th>Violation</th>
+                            <th>Dept</th>
+                            <th>Hours</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+<script>
+    window.onload = function() {
+        if (localStorage.getItem("isLoggedIn") === "true") showApp();
+        loadRecords();
+    };
+
+    function checkLogin() {
+        let u = document.getElementById("user").value;
+        let p = document.getElementById("pass").value;
+        if (u === "admin" && p === "1234") {
+            localStorage.setItem("isLoggedIn", "true");
+            showApp();
+        } else {
+            document.getElementById("error-msg").style.display = "block";
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem("isLoggedIn");
+        location.reload();
+    }
+
+    function showApp() {
+        document.getElementById("login-overlay").style.display = "none";
+        document.getElementById("main-app").style.display = "block";
+    }
+
+    // --- AUTO-CLOSE ALERT LOGIC ---
+    function showAutoAlert() {
+        const alertBox = document.getElementById("customAlert");
+        const overlay = document.getElementById("alertOverlay");
+        
+        if(alertBox && overlay) {
+            alertBox.style.display = "block";
+            overlay.style.display = "block";
+
+            setTimeout(() => {
+                alertBox.style.display = "none";
+                overlay.style.display = "none";
+            }, 1500);
+        }
+    }
+
+    function addRecord() {
+        const sName = document.getElementById("studentName");
+        const sSec = document.getElementById("sectionValue");
+        const vDate = document.getElementById("violationDate");
+        const oLevel = document.getElementById("offenseLevel");
+        const dLoc = document.getElementById("deptLocation");
+        const sHrs = document.getElementById("serviceHrs");
+        const otherInp = document.getElementById("otherViolationInput");
+
+        let name = sName.value.trim();
+        let section = sSec.value.trim();
+        let date = vDate.value;
+        let level = oLevel.value;
+        let dept = dLoc.value;
+        let hrs = sHrs.value;
+
+        let checks = document.querySelectorAll('#violationList input[type="checkbox"]:checked');
+        let violations = [];
+
+        checks.forEach(cb => {
+            if (cb.id === "otherViolationCheckbox") {
+                if (otherInp.value.trim() !== "") {
+                    violations.push(otherInp.value.trim());
+                }
+            } else {
+                violations.push(cb.value.trim());
+            }
+        });
+
+        if (!name || !section || !date || !level || !dept || hrs === "" || violations.length === 0) {
+            return alert("Bes, paki-fill out lahat ng fields at violations!");
+        }
+
+        const entry = { 
+            id: Date.now(), 
+            name, section, date, level, 
+            violations: violations.join(", "), 
+            dept, hrs 
+        };
+
+        let data = JSON.parse(localStorage.getItem("records") || "[]");
+        data.push(entry);
+        localStorage.setItem("records", JSON.stringify(data));
+        
+        renderRow(entry);
+        clearForm();
+        showAutoAlert();
+    }
+
+    function loadRecords() {
+        let data = JSON.parse(localStorage.getItem("records") || "[]");
+        document.getElementById("tableBody").innerHTML = "";
+        data.forEach(entry => renderRow(entry));
+    }
+
+    function renderRow(entry) {
+        let row = document.getElementById("tableBody").insertRow(0);
+        row.setAttribute("data-id", entry.id);
+        row.innerHTML = `
+            <td>${entry.name}</td>
+            <td>${entry.section}</td>
+            <td>${entry.date}</td>
+            <td>${entry.level}</td>
+            <td>${entry.violations}</td>
+            <td>${entry.dept}</td>
+            <td>${entry.hrs}</td>
+            <td><button class="delete-btn" onclick="deleteRecord(${entry.id})">Delete</button></td>
+        `;
+    }
+
+    function deleteRecord(id) {
+        if(confirm("Delete this record?")) {
+            let data = JSON.parse(localStorage.getItem("records") || "[]");
+            data = data.filter(item => item.id !== id);
+            localStorage.setItem("records", JSON.stringify(data));
+            document.querySelector(`tr[data-id='${id}']`).remove();
+        }
+    }
+
+    function toggleCourse() { 
+        document.getElementById("courseMenu").classList.toggle("show"); 
+    }
+
+    function setSection(val) {
+        document.getElementById("sectionValue").value = val;
+        document.getElementById("sectionBtn").innerText = val;
+        document.getElementById("courseMenu").classList.remove("show");
+    }
+
+    function toggleOtherInput() {
+        const cb = document.getElementById("otherViolationCheckbox");
+        const inp = document.getElementById("otherViolationInput");
+        inp.style.display = cb.checked ? "block" : "none";
+        if (cb.checked) inp.focus();
+    }
+
+    function clearForm() {
+        document.getElementById("studentName").value = "";
+        document.getElementById("violationDate").value = "";
+        document.getElementById("serviceHrs").value = "";
+        document.getElementById("offenseLevel").value = "";
+        document.getElementById("deptLocation").value = "";
+        document.getElementById("sectionValue").value = "";
+        document.getElementById("sectionBtn").innerText = "Select Section";
+        document.getElementById("otherViolationInput").value = "";
+        document.getElementById("otherViolationInput").style.display = "none";
+        document.querySelectorAll("input[type=checkbox]").forEach(c => c.checked = false);
+    }
+
+    function searchTable() {
+        let input = document.getElementById("searchInput").value.toLowerCase();
+        document.querySelectorAll("#tableBody tr").forEach(row => {
+            row.style.display = row.innerText.toLowerCase().includes(input) ? "" : "none";
+        });
+    }
+
+    // --- EXPORT FIX ---
+    function exportExcel() {
+        let table = document.getElementById("violationTable");
+        let wb = XLSX.utils.table_to_book(table, {sheet: "Violations"});
+        XLSX.writeFile(wb, "Student_Violations.xlsx");
+    }
+
+    function exportPDF() {
+        const { jsPDF } = window.jspdf;
+        let doc = new jsPDF('l', 'mm', 'a4'); 
+        doc.text("Students Violations Report", 14, 15);
+        
+        // ETO YUNG FIX: columnStyles o columnColumns para i-exclude ang delete (Index 7)
+        doc.autoTable({ 
+            html: "#violationTable", 
+            startY: 20,
+            columns: [
+                { header: 'Name', dataKey: 0 },
+                { header: 'Section', dataKey: 1 },
+                { header: 'Date', dataKey: 2 },
+                { header: 'Level', dataKey: 3 },
+                { header: 'Violation', dataKey: 4 },
+                { header: 'Dept', dataKey: 5 },
+                { header: 'Hours', dataKey: 6 }
+                // Hindi na natin isasama yung Index 7 (Delete button)
+            ]
+        });
+        doc.save("Student_Violations.pdf");
+    }
+
+    document.addEventListener('keypress', (e) => { 
+        if(e.key === 'Enter' && document.getElementById("login-overlay").style.display !== 'none') checkLogin(); 
+    });
+</script>
+</body>
+</html>
