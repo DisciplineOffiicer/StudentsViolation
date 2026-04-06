@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Students Violations Tracker - Fixed</title>
+    <title>Students Violations Tracker</title>
 
     <style>
         :root {
@@ -33,34 +33,14 @@
         }
         .logout-btn { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); background: #ff4d4d; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; }
 
-        /* DROPDOWN & HOVER FIX */
+        /* DROPDOWN & SIDE MENU */
         .dropdown { position: relative; width: 100%; }
         .dropdown-btn { background: white; padding: 12px; border-radius: 8px; cursor: pointer; color: black; width: 100%; text-align: left; border: 1px solid #ccc; }
-        
-        .course-menu { 
-            display: none; 
-            position: absolute; 
-            top: 100%; left: 0; width: 220px; 
-            background: white; border-radius: 8px; z-index: 5000; 
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-            /* IMPORTANT: No overflow-y: auto here to avoid clipping the side menu */
-        }
+        .course-menu { display: none; position: absolute; top: 100%; left: 0; width: 220px; background: white; border-radius: 8px; z-index: 5000; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
         .course-menu.show { display: block; }
-
-        .course { 
-            padding: 12px; font-weight: 700; position: relative; 
-            border-bottom: 1px solid #eee; font-size: 13px; cursor: pointer; color: #333;
-        }
+        .course { padding: 12px; font-weight: 700; position: relative; border-bottom: 1px solid #eee; font-size: 13px; cursor: pointer; color: #333; }
         .course:hover { background: #f1f1f1; }
-
-        /* SIDE MENU (SECTIONS) */
-        .section-menu { 
-            display: none; 
-            position: absolute; 
-            left: 100%; top: 0; width: 160px; 
-            background: white; border: 1px solid #ccc; 
-            z-index: 5001; box-shadow: 5px 0 15px rgba(0,0,0,0.1);
-        }
+        .section-menu { display: none; position: absolute; left: 100%; top: 0; width: 160px; background: white; border: 1px solid #ccc; z-index: 5001; box-shadow: 5px 0 15px rgba(0,0,0,0.1); }
         .course:hover > .section-menu { display: block; }
         .section { padding: 10px; cursor: pointer; color: #333; font-weight: normal; border-bottom: 1px solid #f9f9f9; }
         .section:hover { background: var(--card-blue); color: var(--sti-yellow); }
@@ -76,68 +56,22 @@
         .violation-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; }
         .checkbox-item { background: rgba(255, 255, 255, 0.1); padding: 10px; border-radius: 20px; cursor: pointer; font-size: 13px; display: flex; align-items: center; }
         .checkbox-item input { margin-right: 10px; }
+        #otherViolationInput { display: none; margin-left: 10px; padding: 5px; border-radius: 5px; border: none; width: 150px; }
 
         .submit-btn { background: var(--sti-yellow); border: none; padding: 15px 50px; font-weight: 800; border-radius: 8px; cursor: pointer; color: var(--card-blue); margin-top: 20px; }
+        .btn-container { display: flex; justify-content: center; }
 
-        .btn-container {
-    display: flex;
-    justify-content: center;
-}
-
-        /* TABLE */
+        /* TABLE & TOOLS */
         .table-card { background: white; border-radius: 12px; overflow-x: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-        table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        table { width: 100%; border-collapse: collapse; min-width: 900px; }
         th { background: #050731; color: white; padding: 15px; text-align: left; }
         td { padding: 12px 15px; border-bottom: 1px solid #eee; font-size: 13px; color: #333; }
         .delete-btn { background: #ff4d4d; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
 
-        .tools {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 15px;
-    width: 100%;
-}
-
-#searchInput {
-    padding: 12px;
-    border-radius: 8px;
-    border: 1px solid #ccc;
-    width: 300px;
-}
-
-.export-group {
-    display: flex;
-    gap: 10px;
-}
-
-/* BUTTON STYLE */
-.pdf-btn, .excel-btn {
-    padding: 10px 15px;
-    border: none;
-    border-radius: 6px;
-    color: white;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-/* COLORS */
-.pdf-btn {
-    background-color: #e74c3c;
-}
-
-.excel-btn {
-    background-color: #27ae60;
-}
-
-/* HOVER */
-.pdf-btn:hover {
-    background-color: #c0392b;
-}
-
-.excel-btn:hover {
-    background-color: #1e8449;
-}
+        .tools { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; }
+        #searchInput { padding: 12px; border-radius: 8px; border: 1px solid #ccc; width: 300px; }
+        .pdf-btn { background-color: #e74c3c; color: white; padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .excel-btn { background-color: #27ae60; color: white; padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; margin-left: 10px; }
     </style>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -147,33 +81,36 @@
 
 <body>
 
-    <div id="login-overlay">
-        <div class="login-box">
-            <img src="https://www.sti.edu/img/logos-sti/sti-logo.png" alt="STI Logo" style="width: 80px; margin-bottom: 10px;">
-            <h2>Admin Login</h2>
-            <input type="text" id="user" placeholder="Username">
-            <input type="password" id="pass" placeholder="Password">
-            <button class="login-btn" onclick="checkLogin()">Login</button>
-            <p id="error-msg" style="color:red; font-size:12px; margin-top:10px; display:none;">Invalid Credentials!</p>
-        </div>
+<div id="login-overlay">
+    <div class="login-box">
+        <img src="https://www.sti.edu/img/logos-sti/sti-logo.png" alt="STI Logo" style="width: 80px; margin-bottom: 10px;">
+        <h2>Admin Login</h2>
+        <input type="text" id="user" placeholder="Username">
+        <input type="password" id="pass" placeholder="Password">
+        <button class="login-btn" onclick="checkLogin()">Login</button>
+        <p id="error-msg" style="color:red; font-size:12px; margin-top:10px; display:none;">Invalid Credentials!</p>
+    </div>
+</div>
+
+<div id="main-app">
+    <div class="header-bar">
+        Students Violations Tracker
+        <button class="logout-btn" onclick="logout()">Logout</button>
     </div>
 
-    <div id="main-app">
-        <div class="header-bar">
-            Students Violations Tracker
-            <button class="logout-btn" onclick="logout()">Logout</button>
-        </div>
-
-        <div class="main-container">
-            <div class="form-card">
-                <h2>Record Entry</h2>
-                <div class="grid-row">
-                    <div class="input-field">
-                        <label>Student Name</label>
-                        <input type="text" id="studentName" placeholder="Full Name">
-                    </div>
-
-                    <div class="input-field">
+    <div class="main-container">
+        <div class="form-card">
+            <h2>Record Entry</h2>
+            <div class="grid-row">
+                <div class="input-field">
+                    <label>Student Number</label>
+                    <input type="text" id="studentNumber" placeholder="Student Number">
+                </div>
+                <div class="input-field">
+                    <label>Student Name</label>
+                    <input type="text" id="studentName" placeholder="Full Name">
+                </div>
+                <div class="input-field">
                         <label>Course/Section</label>
                     <div class="dropdown">
                         <button type="button" class="dropdown-btn" id="sectionBtn" onclick="toggleCourse()">Select Section</button>
@@ -199,44 +136,38 @@
                     </div>
                         <input type="hidden" id="sectionValue">
                     </div>
-
-                    <div class="input-field">
-                        <label>Date</label>
-                        <input type="date" id="violationDate">
-                    </div>
+                <div class="input-field">
+                    <label>Date</label>
+                    <input type="date" id="violationDate">
                 </div>
+            </div>
 
-                <div class="grid-row">
-                    <div class="input-field">
-                        <label>Offense Level</label>
-                        <select id="offenseLevel">
-                            <option value="" disabled selected>Select Level</option>
-                            <option>Minor</option>
-                            <option>Major</option>
-                        </select>
-                    </div>
-                    <div class="input-field">
-                        <label>Department</label>
-                        <select id="deptLocation">
-                            <option value="" disabled selected>Select Dept</option>
-                            <option>Admission Office</option>
-                            <option>MIS Department</option>
-                            <option>Library Department</option>
-                            <option>THM Laboratory</option>
-                            <option>Alumni Placement Office</option>
-                            <option>Student Affair Office</option>
-                            <option>PAMO Office</option>
-                            <option>Discipline Office</option>
-                            <option>Guidance Office</option>
-                        </select>
-                    </div>
-                    <div class="input-field">
-                        <label>Service Hours</label>
-                        <input type="number" id="serviceHrs" placeholder="0">
-                    </div>
+            <div class="grid-row">
+                <div class="input-field">
+                    <label>Offense Level</label>
+                    <select id="offenseLevel">
+                        <option value="" disabled selected>Select Level</option>
+                        <option>Minor</option>
+                        <option>Major</option>
+                    </select>
                 </div>
+                <div class="input-field">
+                    <label>Department</label>
+                    <select id="deptLocation">
+                        <option value="" disabled selected>Select Dept</option>
+                        <option>Discipline Office</option>
+                        <option>Guidance Office</option>
+                        <option>MIS Department</option>
+                        <option>Library</option>
+                    </select>
+                </div>
+                <div class="input-field">
+                    <label>Service Hours</label>
+                    <input type="number" id="serviceHrs" placeholder="0">
+                </div>
+            </div>
 
-                <div class="violation-box">
+             <div class="violation-box">
                     <label class="violation-title">Nature of Violation</label>
                     <div class="violation-grid" id="violationList">
                         <label class="checkbox-item"><input type="checkbox" value="Not Wearing ID inside the campus">Not Wearing ID inside the campus</label>
@@ -261,41 +192,41 @@
                             <input type="text" id="otherViolationInput" placeholder="Specify here...">
                         </label>
                     </div>
-                </div>
+                </div>  
 
-                <div class="btn-container">
-                    <button class="submit-btn" onclick="addRecord()">Submit Entry</button>
-                </div>
-            </div>
-
-          <div class="tools">
-    <input type="text" id="searchInput" placeholder="Search student name..." onkeyup="searchTable()">
-
-    <div class="export-group">
-        <button class="pdf-btn" onclick="exportPDF()">Export PDF</button>
-        <button class="excel-btn" onclick="exportExcel()">Export Excel</button>
-    </div>
-</div>
-
-            <div class="table-card">
-                <table id="violationTable">
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Section</th>
-                            <th>Date</th>
-                            <th>Level</th>
-                            <th>Violation</th>
-                            <th>Dept</th>
-                            <th>Hours</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tableBody"></tbody>
-                </table>
+            <div class="btn-container">
+                <button class="submit-btn" onclick="addRecord()">Submit Entry</button>
             </div>
         </div>
+
+        <div class="tools">
+            <input type="text" id="searchInput" placeholder="Search records..." onkeyup="searchTable()">
+            <div>
+                <button class="pdf-btn" onclick="exportPDF()">Export PDF</button>
+                <button class="excel-btn" onclick="exportExcel()">Export Excel</button>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <table id="violationTable">
+                <thead>
+                    <tr>
+                        <th>Student No.</th>
+                        <th>Name</th>
+                        <th>Section</th>
+                        <th>Date</th>
+                        <th>Level</th>
+                        <th>Violation</th>
+                        <th>Dept</th>
+                        <th>Hours</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
     </div>
+</div>
 
 <script>
     window.onload = function() {
@@ -324,69 +255,37 @@
         document.getElementById("main-app").style.display = "block";
     }
 
-    // --- AUTO-CLOSE ALERT LOGIC ---
-    function showAutoAlert() {
-        const alertBox = document.getElementById("customAlert");
-        const overlay = document.getElementById("alertOverlay");
-        
-        if(alertBox && overlay) {
-            alertBox.style.display = "block";
-            overlay.style.display = "block";
-
-            setTimeout(() => {
-                alertBox.style.display = "none";
-                overlay.style.display = "none";
-            }, 1500);
-        }
-    }
-
     function addRecord() {
-        const sName = document.getElementById("studentName");
-        const sSec = document.getElementById("sectionValue");
-        const vDate = document.getElementById("violationDate");
-        const oLevel = document.getElementById("offenseLevel");
-        const dLoc = document.getElementById("deptLocation");
-        const sHrs = document.getElementById("serviceHrs");
-        const otherInp = document.getElementById("otherViolationInput");
-
-        let name = sName.value.trim();
-        let section = sSec.value.trim();
-        let date = vDate.value;
-        let level = oLevel.value;
-        let dept = dLoc.value;
-        let hrs = sHrs.value;
+        const sNum = document.getElementById("studentNumber").value.trim();
+        const sName = document.getElementById("studentName").value.trim();
+        const sSec = document.getElementById("sectionValue").value.trim();
+        const vDate = document.getElementById("violationDate").value;
+        const oLevel = document.getElementById("offenseLevel").value;
+        const dLoc = document.getElementById("deptLocation").value;
+        const sHrs = document.getElementById("serviceHrs").value;
 
         let checks = document.querySelectorAll('#violationList input[type="checkbox"]:checked');
         let violations = [];
-
         checks.forEach(cb => {
             if (cb.id === "otherViolationCheckbox") {
-                if (otherInp.value.trim() !== "") {
-                    violations.push(otherInp.value.trim());
-                }
+                let otherInp = document.getElementById("otherViolationInput").value.trim();
+                if (otherInp !== "") violations.push(otherInp);
             } else {
-                violations.push(cb.value.trim());
+                violations.push(cb.value);
             }
         });
 
-        if (!name || !section || !date || !level || !dept || hrs === "" || violations.length === 0) {
-            return alert("Bes, paki-fill out lahat ng fields at violations!");
+        if (!sNum || !sName || !sSec || !vDate || !oLevel || violations.length === 0) {
+            return alert("Bes, pakikumpleto ang fields!");
         }
 
-        const entry = { 
-            id: Date.now(), 
-            name, section, date, level, 
-            violations: violations.join(", "), 
-            dept, hrs 
-        };
-
+        const entry = { id: Date.now(), sNum, sName, sSec, vDate, oLevel, violations: violations.join(", "), dLoc, sHrs };
         let data = JSON.parse(localStorage.getItem("records") || "[]");
         data.push(entry);
         localStorage.setItem("records", JSON.stringify(data));
-        
+
         renderRow(entry);
         clearForm();
-        showAutoAlert();
     }
 
     function loadRecords() {
@@ -399,19 +298,20 @@
         let row = document.getElementById("tableBody").insertRow(0);
         row.setAttribute("data-id", entry.id);
         row.innerHTML = `
-            <td>${entry.name}</td>
-            <td>${entry.section}</td>
-            <td>${entry.date}</td>
-            <td>${entry.level}</td>
+            <td>${entry.sNum}</td>
+            <td>${entry.sName}</td>
+            <td>${entry.sSec}</td>
+            <td>${entry.vDate}</td>
+            <td>${entry.oLevel}</td>
             <td>${entry.violations}</td>
-            <td>${entry.dept}</td>
-            <td>${entry.hrs}</td>
+            <td>${entry.dLoc}</td>
+            <td>${entry.sHrs}</td>
             <td><button class="delete-btn" onclick="deleteRecord(${entry.id})">Delete</button></td>
         `;
     }
 
     function deleteRecord(id) {
-        if(confirm("Delete this record?")) {
+        if(confirm("Sure ka delete na?")) {
             let data = JSON.parse(localStorage.getItem("records") || "[]");
             data = data.filter(item => item.id !== id);
             localStorage.setItem("records", JSON.stringify(data));
@@ -419,10 +319,8 @@
         }
     }
 
-    function toggleCourse() { 
-        document.getElementById("courseMenu").classList.toggle("show"); 
-    }
-
+    function toggleCourse() { document.getElementById("courseMenu").classList.toggle("show"); }
+    
     function setSection(val) {
         document.getElementById("sectionValue").value = val;
         document.getElementById("sectionBtn").innerText = val;
@@ -432,21 +330,18 @@
     function toggleOtherInput() {
         const cb = document.getElementById("otherViolationCheckbox");
         const inp = document.getElementById("otherViolationInput");
-        inp.style.display = cb.checked ? "block" : "none";
-        if (cb.checked) inp.focus();
+        inp.style.display = cb.checked ? "inline-block" : "none";
     }
 
     function clearForm() {
+        document.getElementById("studentNumber").value = "";
         document.getElementById("studentName").value = "";
         document.getElementById("violationDate").value = "";
         document.getElementById("serviceHrs").value = "";
-        document.getElementById("offenseLevel").value = "";
-        document.getElementById("deptLocation").value = "";
-        document.getElementById("sectionValue").value = "";
         document.getElementById("sectionBtn").innerText = "Select Section";
-        document.getElementById("otherViolationInput").value = "";
-        document.getElementById("otherViolationInput").style.display = "none";
+        document.getElementById("sectionValue").value = "";
         document.querySelectorAll("input[type=checkbox]").forEach(c => c.checked = false);
+        document.getElementById("otherViolationInput").style.display = "none";
     }
 
     function searchTable() {
@@ -456,7 +351,6 @@
         });
     }
 
-    // --- EXPORT FIX ---
     function exportExcel() {
         let table = document.getElementById("violationTable");
         let wb = XLSX.utils.table_to_book(table, {sheet: "Violations"});
@@ -465,30 +359,24 @@
 
     function exportPDF() {
         const { jsPDF } = window.jspdf;
-        let doc = new jsPDF('l', 'mm', 'a4'); 
+        let doc = new jsPDF('l', 'mm', 'a4');
         doc.text("Students Violations Report", 14, 15);
-        
-        // ETO YUNG FIX: columnStyles o columnColumns para i-exclude ang delete (Index 7)
-        doc.autoTable({ 
-            html: "#violationTable", 
+        doc.autoTable({
+            html: "#violationTable",
             startY: 20,
             columns: [
-                { header: 'Name', dataKey: 0 },
-                { header: 'Section', dataKey: 1 },
-                { header: 'Date', dataKey: 2 },
-                { header: 'Level', dataKey: 3 },
-                { header: 'Violation', dataKey: 4 },
-                { header: 'Dept', dataKey: 5 },
-                { header: 'Hours', dataKey: 6 }
-                // Hindi na natin isasama yung Index 7 (Delete button)
+                { header: 'Student No.', dataKey: 0 },
+                { header: 'Name', dataKey: 1 },
+                { header: 'Section', dataKey: 2 },
+                { header: 'Date', dataKey: 3 },
+                { header: 'Level', dataKey: 4 },
+                { header: 'Violation', dataKey: 5 },
+                { header: 'Dept', dataKey: 6 },
+                { header: 'Hours', dataKey: 7 }
             ]
         });
         doc.save("Student_Violations.pdf");
     }
-
-    document.addEventListener('keypress', (e) => { 
-        if(e.key === 'Enter' && document.getElementById("login-overlay").style.display !== 'none') checkLogin(); 
-    });
 </script>
 </body>
 </html>
