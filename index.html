@@ -221,7 +221,7 @@
                     <tr>
                         <th>Student No.</th>
                         <th>Name</th>
-                        <th>Section</th>
+                        <th>Strand/Course</th>
                         <th>Date</th>
                         <th>Level</th>
                         <th>Violation</th>
@@ -266,7 +266,7 @@
     function addRecord() {
         const sNum = document.getElementById("studentNumber").value.trim();
         const sName = document.getElementById("studentName").value.trim();
-        const sSec = document.getElementById("sectionValue").value.trim();
+        const sCourse = document.getElementById("courseValue").value.trim();
         const vDate = document.getElementById("violationDate").value;
         const oLevel = document.getElementById("offenseLevel").value;
         const dLoc = document.getElementById("deptLocation").value;
@@ -283,11 +283,21 @@
             }
         });
 
-        if (!sNum || !sName || !sSec || !vDate || !oLevel || violations.length === 0) {
+        if (!sNum || !sName || !sCourse || !vDate || !oLevel || violations.length === 0) {
             return alert("Bes, pakikumpleto ang fields!");
         }
 
-        const entry = { id: Date.now(), sNum, sName, sSec, vDate, oLevel, violations: violations.join(", "), dLoc, sHrs };
+        const entry = {
+    id: Date.now(),
+    sNum,
+    sName,
+    sCourse,
+    vDate,
+    oLevel,
+    violations: violations.join(", "),
+    dLoc,
+    sHrs
+};
         let data = JSON.parse(localStorage.getItem("records") || "[]");
         data.push(entry);
         localStorage.setItem("records", JSON.stringify(data));
@@ -308,7 +318,7 @@
         row.innerHTML = `
             <td>${entry.sNum}</td>
             <td>${entry.sName}</td>
-            <td>${entry.sSec}</td>
+            <td>${entry.sCourse}</td>
             <td>${entry.vDate}</td>
             <td>${entry.oLevel}</td>
             <td>${entry.violations}</td>
@@ -329,11 +339,11 @@
 
     function toggleCourse() { document.getElementById("courseMenu").classList.toggle("show"); }
     
-    function setSection(val) {
-        document.getElementById("sectionValue").value = val;
-        document.getElementById("sectionBtn").innerText = val;
-        document.getElementById("courseMenu").classList.remove("show");
-    }
+    function setCourse(course) {
+    document.getElementById("courseValue").value = course;
+    document.getElementById("courseBtn").innerText = course;
+    document.getElementById("courseMenu").classList.remove("show");
+}
 
     function toggleOtherInput() {
         const cb = document.getElementById("otherViolationCheckbox");
@@ -346,8 +356,8 @@
         document.getElementById("studentName").value = "";
         document.getElementById("violationDate").value = "";
         document.getElementById("serviceHrs").value = "";
-        document.getElementById("sectionBtn").innerText = "Select Section";
-        document.getElementById("sectionValue").value = "";
+        document.getElementById("courseBtn").innerText = "Select Strand/Course";
+        document.getElementById("courseValue").value = "";
         document.querySelectorAll("input[type=checkbox]").forEach(c => c.checked = false);
         document.getElementById("otherViolationInput").style.display = "none";
     }
@@ -375,7 +385,7 @@
             columns: [
                 { header: 'Student No.', dataKey: 0 },
                 { header: 'Name', dataKey: 1 },
-                { header: 'Section', dataKey: 2 },
+                { header: 'Strand/Course', dataKey: 2 },
                 { header: 'Date', dataKey: 3 },
                 { header: 'Level', dataKey: 4 },
                 { header: 'Violation', dataKey: 5 },
